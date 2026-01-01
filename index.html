@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower of Evil - Web Edition</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Character Creation Modal -->
+        <div id="character-modal" class="modal">
+            <div class="modal-content">
+                <h2>Create Your Hero</h2>
+                <div class="character-creation">
+                    <div class="char-name">
+                        <label for="player-name">Name:</label>
+                        <input type="text" id="player-name" placeholder="Enter your name" maxlength="20">
+                    </div>
+                    
+                    <div class="char-classes">
+                        <h3>Choose Your Class:</h3>
+                        <div class="class-grid">
+                            <div class="class-card" data-class="warrior">
+                                <i class="fas fa-shield-alt"></i>
+                                <h4>Warrior</h4>
+                                <p>High HP & Defense</p>
+                            </div>
+                            <div class="class-card" data-class="mage">
+                                <i class="fas fa-hat-wizard"></i>
+                                <h4>Mage</h4>
+                                <p>High Intelligence & Damage</p>
+                            </div>
+                            <div class="class-card" data-class="archer">
+                                <i class="fa-brands fa-pied-piper-hat"></i>
+                                <h4>Archer</h4>
+                                <p>High Dexterity & Speed</p>
+                            </div>
+                            <div class="class-card" data-class="paladin">
+                                <i class="fa-solid fa-hands-praying"></i>
+                                <h4>Paladin</h4>
+                                <p>Balanced HP & Defense</p>
+                            </div>
+                            <div class="class-card" data-class="druid">
+                                <i class="fas fa-leaf"></i>
+                                <h4>Druid</h4>
+                                <p>Nature Magic, Balanced</p>
+                            </div>
+                            <div class="class-card" data-class="rogue">
+                                <i class="fas fa-user-ninja"></i>
+                                <h4>Rogue</h4>
+                                <p>High Dexterity & Damage</p>
+                            </div>
+                            <div class="class-card" data-class="necromancer">
+                                <i class="fas fa-skull"></i>
+                                <h4>Necromancer</h4>
+                                <p>Highest Intelligence</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="start-game" class="btn-primary">Begin Adventure</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Layout -->
+        <div class="game-header">
+            <h1>Tower of Evil</h1>
+            <div class="game-info">
+                <span>Floor: <span id="current-floor">1</span></span>
+                <span>Turns: <span id="turn-counter">0</span></span>
+                <span>Room: <span id="current-room">1</span></span>
+            </div>
+        </div>
+
+        <div class="game-main">
+            <!-- Left Panel: Map Display -->
+            <div class="map-container">
+                <h3><i class="fas fa-map"></i> Floor Map</h3>
+                <div id="game-map" class="game-map"></div>
+                <div class="map-legend">
+                    <div><span class="player-icon">P</span> = Player</div>
+                    <div><span class="enemy-icon">E</span> = Enemy</div>
+                    <div><span class="door-icon">D</span> = Door</div>
+                    <div><span class="key-icon">K</span> = Key</div>
+                    <div><span class="potion-icon">H</span> = Potion</div>
+                </div>
+            </div>
+
+            <!-- Center Panel: Game View -->
+            <div class="game-view">
+                <div class="room-display">
+                    <h3><i class="fas fa-door-open"></i> Current Room</h3>
+                    <div id="room-content" class="room-content">
+                        <!-- Room content will be displayed here -->
+                    </div>
+                </div>
+                
+                <div class="combat-display" id="combat-display" style="display: none;">
+                    <h3><i class="fas fa-crosshairs"></i> Battle!</h3>
+                    <div class="combatants">
+                        <div class="combatant player-combatant">
+                            <div class="combatant-image" id="player-image"></div>
+                            <div class="health-bar">
+                                <div class="health-fill" id="player-health"></div>
+                            </div>
+                            <div class="combatant-stats">
+                                <span id="player-hp-text">100/100</span>
+                            </div>
+                        </div>
+                        
+                        <div class="vs">VS</div>
+                        
+                        <div class="combatant enemy-combatant">
+                            <div class="combatant-image" id="enemy-image"></div>
+                            <div class="health-bar">
+                                <div class="health-fill" id="enemy-health"></div>
+                            </div>
+                            <div class="combatant-stats">
+                                <span id="enemy-hp-text">50/50</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="combat-log" id="combat-log">
+                        <!-- Battle messages appear here -->
+                    </div>
+                    
+                    <div class="combat-actions" id="combat-actions">
+                        <!-- Battle actions will be dynamically generated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Player Info -->
+            <div class="player-info">
+                <h3><i class="fas fa-user"></i> Player</h3>
+                <div class="player-stats">
+                    <div class="stat">
+                        <span>Name:</span>
+                        <span id="player-name-display">-</span>
+                    </div>
+                    <div class="stat">
+                        <span>Class:</span>
+                        <span id="player-class-display">-</span>
+                    </div>
+                    <div class="stat">
+                        <span>HP:</span>
+                        <span id="player-hp-display">-</span>
+                    </div>
+                    <div class="stat">
+                        <span>Strength:</span>
+                        <span id="player-str-display">-</span>
+                    </div>
+                    <div class="stat">
+                        <span>Dexterity:</span>
+                        <span id="player-dex-display">-</span>
+                    </div>
+                    <div class="stat">
+                        <span>Intelligence:</span>
+                        <span id="player-int-display">-</span>
+                    </div>
+                </div>
+                
+                <div class="inventory">
+                    <h4><i class="fas fa-backpack"></i> Inventory</h4>
+                    <div class="inventory-items">
+                        <div class="inventory-item">
+                            <i class="fas fa-key"></i>
+                            <span>Keys: <span id="key-count">0</span></span>
+                        </div>
+                        <div class="inventory-item">
+                            <i class="fas fa-wine-bottle"></i>
+                            <span>Potions: <span id="potion-count">2</span></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <h4><i class="fas fa-gamepad"></i> Controls</h4>
+                    <div class="control-keys">
+                        <div>Move: WASD or Arrow Keys</div>
+                        <div>Fight: Spacebar (when enemy present)</div>
+                        <div>Pickup: E key</div>
+                        <div>Use Door: Q key</div>
+                        <div>Use Potion: P key</div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="show-map" class="btn-secondary">
+                        <i class="fas fa-map"></i> Full Map
+                    </button>
+                    <button id="show-stats" class="btn-secondary">
+                        <i class="fas fa-chart-bar"></i> Stats
+                    </button>
+                    <button id="new-game" class="btn-danger">
+                        <i class="fas fa-redo"></i> New Game
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Display Area -->
+        <div class="message-area" id="message-area">
+            <p>Welcome to the Tower of Evil! Create your character to begin.</p>
+        </div>
+
+        <!-- Full Screen Map Modal -->
+        <div id="full-map-modal" class="modal">
+            <div class="modal-content">
+                <h2>Floor Map</h2>
+                <div id="full-map" class="full-map"></div>
+                <button id="close-map" class="btn-primary">Close Map</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
